@@ -18,17 +18,25 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params
-    const { data } = await supabase.from('invitations').select('groom_name, bride_name, content_data').eq('slug', slug).single()
+    // Tambahkan name_order di query select
+    const { data } = await supabase.from('invitations').select('groom_name, bride_name, content_data, name_order').eq('slug', slug).single()
+
     if (!data) return { title: 'Undangan Pernikahan' }
-    const title = `The Wedding of ${data.groom_name} & ${data.bride_name}`
+
+    // Tentukan urutan nama untuk judul tab browser
+    const isBrideFirst = data.name_order === 'wanita-pria'
+    const name1 = isBrideFirst ? data.bride_name : data.groom_name
+    const name2 = isBrideFirst ? data.groom_name : data.bride_name
+
+    const title = `The Wedding of ${name1} & ${name2}`
     const coverImage = data.content_data?.coverPhoto || data.content_data?.bgPhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/default-cover.jpg`
+
     return {
         title: title,
         description: 'Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.',
         openGraph: { title, description: 'Tanpa mengurangi rasa hormat...', images: [coverImage], type: 'website' },
     }
 }
-
 export default async function InvitationPage({ params }: Props) {
     const { slug } = await params
 
@@ -81,6 +89,7 @@ export default async function InvitationPage({ params }: Props) {
         template_id: invitation.template_id || 'rustic-01',
         bride_name: invitation.bride_name,
         groom_name: invitation.groom_name,
+        name_order: invitation.name_order || 'pria-wanita', // 👉 Tambahkan baris ini
         content_data: invitation.content_data || {}
     }
 

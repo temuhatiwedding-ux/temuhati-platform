@@ -16,9 +16,10 @@ export default async function DashboardPage({ searchParams }: any) {
 
     const targetUserId = clientId || user.id
 
+    // 👇 1. Tambahkan pengecekan kolom 'role' selain 'phone_number'
     const { data: profile } = await supabase
         .from('profiles')
-        .select('phone_number')
+        .select('phone_number, role')
         .eq('id', user.id)
         .single()
 
@@ -50,6 +51,7 @@ export default async function DashboardPage({ searchParams }: any) {
             groom_name: groom,
             bride_name: bride,
             slug: slug,
+            name_order: format,
             template_id: 'rustic-01',
             status: 'DRAFT',
             content_data: {
@@ -83,6 +85,7 @@ export default async function DashboardPage({ searchParams }: any) {
             key={targetUserId}
             user={activeUser}
             initialData={invitation}
+            userRole={profile?.role} // 👇 2. Lempar userRole ke Client
         />
     )
 }
@@ -230,5 +233,3 @@ function PhoneForm({
         </div>
     )
 }
-
-

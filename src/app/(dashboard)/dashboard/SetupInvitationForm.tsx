@@ -94,10 +94,10 @@ export default function SetupInvitationForm({
                             />
                         </div>
 
-                        {/* Format URL (Dinamis mengikuti state) */}
+                        {/* Format Urutan Nama */}
                         <div className="mb-7">
                             <label htmlFor="format" className="mb-2 block text-sm font-medium text-[#3A4B40]">
-                                Urutan Nama di Link
+                                Urutan Nama di Undangan & Link
                             </label>
                             <select
                                 id="format"
@@ -113,7 +113,7 @@ export default function SetupInvitationForm({
                                 </option>
                             </select>
                             <p className="mt-2.5 px-1 text-xs leading-5 text-[#8A958F]">
-                                Urutan ini akan digunakan sebagai bagian dari alamat link undangan.
+                                Urutan ini akan digunakan untuk tampilan utama undangan dan alamat link URL.
                             </p>
                         </div>
 

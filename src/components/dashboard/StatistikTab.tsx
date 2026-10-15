@@ -33,6 +33,32 @@ export default function StatistikTab({ slug, comments, hasQrAddon = false }: Sta
     })
 
     const [isLoading, setIsLoading] = useState(true)
+    const [isUpgrading, setIsUpgrading] = useState(false)
+
+    const handleUpgradeQR = async () => {
+        setIsUpgrading(true)
+        try {
+            const res = await fetch('/api/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    slug: slug,
+                    packageType: 'premium'
+                })
+            })
+            const data = await res.json()
+
+            if (data.redirect_url) {
+                window.location.href = data.redirect_url
+            } else {
+                alert(`Gagal memproses upgrade: ${data.error || 'Unknown error'}`)
+                setIsUpgrading(false)
+            }
+        } catch (error) {
+            alert('Terjadi kesalahan jaringan.')
+            setIsUpgrading(false)
+        }
+    }
 
     // Hitung statistik komentar LANGSUNG dari props
     const total_ucapan = comments.length
@@ -181,8 +207,12 @@ export default function StatistikTab({ slug, comments, hasQrAddon = false }: Sta
                                 <p className="text-[11px] text-brand/60 font-medium px-8 text-center leading-relaxed">
                                     Buka Add-on QR Scanner untuk memantau kehadiran aktual dan sisa kuota kursi acara.
                                 </p>
-                                <button className="mt-4 px-5 py-2 bg-[#3A4B40] text-white text-xs font-bold rounded-xl shadow-sm hover:bg-[#2C3931] transition-colors">
-                                    Upgrade Sekarang
+                                <button
+                                    onClick={handleUpgradeQR}
+                                    disabled={isUpgrading}
+                                    className="mt-4 px-5 py-2 bg-[#3A4B40] text-white text-xs font-bold rounded-xl shadow-sm hover:bg-[#2C3931] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {isUpgrading ? 'Memproses...' : 'Upgrade Sekarang'}
                                 </button>
                             </div>
                         )}

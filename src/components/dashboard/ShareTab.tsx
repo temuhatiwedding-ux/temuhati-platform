@@ -23,6 +23,7 @@ interface ShareTabProps {
     slug: string;
     hasQrAddon?: boolean;
     hasSelfieAddon?: boolean;
+    isPaid?: boolean;
 }
 
 interface Guest {
@@ -37,7 +38,8 @@ interface Guest {
     short_code?: string;
 }
 
-export default function ShareTab({ slug, hasQrAddon = false, hasSelfieAddon = false }: ShareTabProps) {
+export default function ShareTab({ slug, hasQrAddon = false, hasSelfieAddon = false, isPaid = false }: ShareTabProps) {
+    console.log('Cek Props ShareTab:', { isPaid, hasQrAddon })
     const supabase = createClient()
     const [guests, setGuests] = useState<Guest[]>([])
     const [isLoading, setIsLoading] = useState(true)
@@ -371,6 +373,53 @@ export default function ShareTab({ slug, hasQrAddon = false, hasSelfieAddon = fa
         }
     }
 
+    const handleUpgradeQR = async () => {
+        // setIsProcessing(true) // Tambahin state loading kalau mau
+        try {
+            const res = await fetch('/api/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    slug: slug,
+                    packageType: 'premium',
+
+                })
+            })
+            const data = await res.json()
+
+            if (data.redirect_url) {
+                window.location.href = data.redirect_url
+            } else {
+                alert('Gagal memproses upgrade.')
+            }
+        } catch (error) {
+            alert('Terjadi kesalahan jaringan.')
+        }
+    }
+
+    const handleUpgradeSelfie = async () => {
+        // setIsProcessing(true) // Tambahin state loading kalau mau
+        try {
+            const res = await fetch('/api/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    slug: slug,
+                    packageType: 'vip' // 👉 Tembak paket VIP
+                })
+            })
+            const data = await res.json()
+
+            if (data.redirect_url) {
+                window.location.href = data.redirect_url
+            } else {
+                alert(`Gagal memproses upgrade: ${data.error || 'Unknown error'}`)
+            }
+        } catch (error) {
+            alert('Terjadi kesalahan jaringan.')
+        }
+    }
+
     const startCamera = async () => {
         try {
             // Coba akses kamera depan (user)
@@ -455,6 +504,7 @@ export default function ShareTab({ slug, hasQrAddon = false, hasSelfieAddon = fa
 
     const filteredGuests = guests.filter(g => g.name.toLowerCase().includes(searchQuery.toLowerCase()))
     const [previewImage, setPreviewImage] = useState<string | null>(null)
+
     return (
         <div className="h-full bg-[#FBFBF9] p-4 md:p-8 overflow-y-auto relative">
             {/* KUNCI FULL SCREEN: Pakai max-w-[1400px] atau w-full, dan kecilin gap-nya */}
@@ -572,16 +622,10 @@ export default function ShareTab({ slug, hasQrAddon = false, hasSelfieAddon = fa
                                     {/* TOMBOL UPGRADE SELFIE (Simulasi Bypass) */}
                                     {!hasSelfieAddon && (
                                         <button
-                                            onClick={async () => {
-                                                const { error } = await supabase.from('invitations').update({ has_selfie_addon: true }).eq('slug', slug)
-                                                if (!error) {
-                                                    alert('Upgrade Selfie Sukses!')
-                                                    window.location.reload()
-                                                }
-                                            }}
+                                            onClick={handleUpgradeSelfie}
                                             className="flex-1 md:flex-none bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity shadow-sm"
                                         >
-                                            ✨ +Selfie
+                                            ✨ Beli Add-on Selfie
                                         </button>
                                     )}
 
@@ -594,19 +638,15 @@ export default function ShareTab({ slug, hasQrAddon = false, hasSelfieAddon = fa
                                     </button>
                                 </>
                             ) : (
-                                /* TOMBOL UPGRADE QR (Simulasi Bypass) */
-                                <button
-                                    onClick={async () => {
-                                        const { error } = await supabase.from('invitations').update({ has_qr_addon: true }).eq('slug', slug)
-                                        if (!error) {
-                                            alert('Upgrade QR Sukses!')
-                                            window.location.reload()
-                                        }
-                                    }}
-                                    className="w-full md:w-auto bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity shadow-sm"
-                                >
-                                    🔒 Beli Fitur QR
-                                </button>
+                                isPaid && (
+                                    <button
+                                        onClick={handleUpgradeQR}
+                                        className="flex-1 md:flex-none bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity shadow-sm"
+                                    >
+                                        🔒 Beli Fitur QR (Rp 50.000)
+                                    </button>
+                                )
+
                             )}
                         </div>
                     </div>

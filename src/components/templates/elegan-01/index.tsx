@@ -144,6 +144,11 @@ export default function Elegan01({ data }: { data: InvitationData }) {
     }, [shortCode])
 
     const content = data.content_data || {}
+    console.log("DATA DARI SERVER:", data.name_order)
+
+    const isBrideFirst = data.name_order === 'wanita-pria'
+    const name1 = isBrideFirst ? data.bride_name : data.groom_name
+    const name2 = isBrideFirst ? data.groom_name : data.bride_name
 
     // --- WARNA DINAMIS ---
     const colors = content?.theme_colors || {
@@ -319,7 +324,7 @@ export default function Elegan01({ data }: { data: InvitationData }) {
                     <div className="relative z-10 w-full flex flex-col items-center justify-end pb-16 px-6 text-center">
                         <p className="text-sm mb-2 drop-shadow-md uppercase tracking-widest cover-animate">The Wedding Of</p>
                         <h1 className="text-4xl font-serif font-bold mb-6 drop-shadow-lg cover-animate cover-delay-150" style={{ fontFamily: 'var(--font-playfair)' }}>
-                            {data.groom_name || 'Ardi'} & {data.bride_name || 'Rania'}
+                            {name1 || 'Mempelai'} & {name2 || 'Mempelai'}
                         </h1>
                         <p className="text-sm mb-1 drop-shadow-md cover-animate cover-delay-300">Kepada Yth.</p>
 
@@ -369,7 +374,7 @@ export default function Elegan01({ data }: { data: InvitationData }) {
                         </p>
 
                         <h1 className={`text-4xl font-serif font-bold mb-6 drop-shadow-lg transition-all duration-[1000ms] ease-out ${isOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'} delay-[1000ms]`} style={{ fontFamily: 'var(--font-playfair)' }}>
-                            {data.groom_name || 'Ardi'} & {data.bride_name || 'Rania'}
+                            {name1 || 'Mempelai'} & {name2 || 'Mempelai'}
                         </h1>
 
                         <p className={`text-xs mb-1 drop-shadow-md transition-all duration-[1000ms] ease-out ${isOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'} delay-[1200ms]`}>
@@ -429,85 +434,87 @@ export default function Elegan01({ data }: { data: InvitationData }) {
                     </p>
 
                     {/* Groom (Pria) */}
-                    <div id="groom-sec" ref={groomRef} className="mb-8 flex flex-col items-center">
-                        <img
-                            src={groomPhoto}
-                            alt="Groom"
-                            className={`w-2/3 max-w-[240px] aspect-[3/4] object-cover rounded-2xl mb-6 shadow-sm ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '200ms' }}
-                            onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/elegan-01/galeri-1.jpg`;
-                            }}
-                        />
-                        <h3
-                            className={`text-2xl font-serif font-bold mb-2 text-[color:var(--color-primary)] ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '400ms', fontFamily: 'var(--font-playfair)' }}
-                        >
-                            {groom.fullName}
-                        </h3>
-                        <p
-                            className={`text-sm text-[color:var(--color-text-dark)]/80 mb-4 ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '600ms' }}
-                        >
-                            Putra {groom.order} dari Bapak {groom.fatherName || '-'} & Ibu {groom.motherName || '-'}
-                        </p>
-
-                        {/* Tombol IG Pria */}
-                        {groom.ig && (
-                            <a
-                                href={`https://instagram.com/${groom.ig.replace('@', '')}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className={`inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full border border-[color:var(--color-primary)] text-[color:var(--color-primary)] text-xs font-medium transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-text)] ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
-                                style={{ animationDelay: '800ms' }}
+                    <div className={`w-full flex ${isBrideFirst ? 'flex-col-reverse' : 'flex-col'} items-center`}>
+                        <div id="groom-sec" ref={groomRef} className="mb-8 flex flex-col items-center">
+                            <img
+                                src={groomPhoto}
+                                alt="Groom"
+                                className={`w-2/3 max-w-[240px] aspect-[3/4] object-cover rounded-2xl mb-6 shadow-sm ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
+                                style={{ animationDelay: '200ms' }}
+                                onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/elegan-01/galeri-1.jpg`;
+                                }}
+                            />
+                            <h3
+                                className={`text-2xl font-serif font-bold mb-2 text-[color:var(--color-primary)] ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
+                                style={{ animationDelay: '400ms', fontFamily: 'var(--font-playfair)' }}
                             >
-                                <InstagramIcon className="w-3.5 h-3.5" />
-                                {groom.ig.startsWith('@') ? groom.ig : `@${groom.ig}`}
-                            </a>
-                        )}
-                    </div>
-
-                    <div className="text-5xl font-serif my-12 text-[color:var(--color-primary)] opacity-80">&</div>
-
-                    {/* Bride (Wanita) */}
-                    <div id="bride-sec" ref={brideRef} className="mb-12 flex flex-col items-center">
-                        <img
-                            src={bridePhoto}
-                            alt="Bride"
-                            className={`w-2/3 max-w-[240px] aspect-[3/4] object-cover rounded-2xl mb-6 shadow-sm ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '200ms' }}
-                            onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/elegan-01/galeri-1.jpg`;
-                            }}
-                        />
-                        <h3
-                            className={`text-2xl font-serif font-bold mb-2 text-[color:var(--color-primary)] ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '400ms', fontFamily: 'var(--font-playfair)' }}
-                        >
-                            {bride.fullName}
-                        </h3>
-                        <p
-                            className={`text-sm text-[color:var(--color-text-dark)]/80 mb-4 ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '600ms' }}
-                        >
-                            Putri {bride.order} dari Bapak {bride.fatherName || '-'} & Ibu {bride.motherName || '-'}
-                        </p>
-
-                        {/* Tombol IG Wanita */}
-                        {bride.ig && (
-                            <a
-                                href={`https://instagram.com/${bride.ig.replace('@', '')}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className={`inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full border border-[color:var(--color-primary)] text-[color:var(--color-primary)] text-xs font-medium transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-text)] ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
-                                style={{ animationDelay: '800ms' }}
+                                {groom.fullName}
+                            </h3>
+                            <p
+                                className={`text-sm text-[color:var(--color-text-dark)]/80 mb-4 ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
+                                style={{ animationDelay: '600ms' }}
                             >
-                                <InstagramIcon className="w-3.5 h-3.5" />
-                                {bride.ig.startsWith('@') ? bride.ig : `@${bride.ig}`}
-                            </a>
-                        )}
+                                Putra {groom.order} dari Bapak {groom.fatherName || '-'} & Ibu {groom.motherName || '-'}
+                            </p>
+
+                            {/* Tombol IG Pria */}
+                            {groom.ig && (
+                                <a
+                                    href={`https://instagram.com/${groom.ig.replace('@', '')}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className={`inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full border border-[color:var(--color-primary)] text-[color:var(--color-primary)] text-xs font-medium transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-text)] ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
+                                    style={{ animationDelay: '800ms' }}
+                                >
+                                    <InstagramIcon className="w-3.5 h-3.5" />
+                                    {groom.ig.startsWith('@') ? groom.ig : `@${groom.ig}`}
+                                </a>
+                            )}
+                        </div>
+
+                        <div className="text-5xl font-serif my-12 text-[color:var(--color-primary)] opacity-80">&</div>
+
+                        {/* Bride (Wanita) */}
+                        <div id="bride-sec" ref={brideRef} className="mb-12 flex flex-col items-center">
+                            <img
+                                src={bridePhoto}
+                                alt="Bride"
+                                className={`w-2/3 max-w-[240px] aspect-[3/4] object-cover rounded-2xl mb-6 shadow-sm ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
+                                style={{ animationDelay: '200ms' }}
+                                onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/elegan-01/galeri-1.jpg`;
+                                }}
+                            />
+                            <h3
+                                className={`text-2xl font-serif font-bold mb-2 text-[color:var(--color-primary)] ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
+                                style={{ animationDelay: '400ms', fontFamily: 'var(--font-playfair)' }}
+                            >
+                                {bride.fullName}
+                            </h3>
+                            <p
+                                className={`text-sm text-[color:var(--color-text-dark)]/80 mb-4 ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
+                                style={{ animationDelay: '600ms' }}
+                            >
+                                Putri {bride.order} dari Bapak {bride.fatherName || '-'} & Ibu {bride.motherName || '-'}
+                            </p>
+
+                            {/* Tombol IG Wanita */}
+                            {bride.ig && (
+                                <a
+                                    href={`https://instagram.com/${bride.ig.replace('@', '')}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className={`inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full border border-[color:var(--color-primary)] text-[color:var(--color-primary)] text-xs font-medium transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-text)] ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
+                                    style={{ animationDelay: '800ms' }}
+                                >
+                                    <InstagramIcon className="w-3.5 h-3.5" />
+                                    {bride.ig.startsWith('@') ? bride.ig : `@${bride.ig}`}
+                                </a>
+                            )}
+                        </div>
                     </div>
                 </div>
 
@@ -842,7 +849,7 @@ export default function Elegan01({ data }: { data: InvitationData }) {
                         className={`text-5xl font-serif text-[color:var(--color-primary)] ${showClosing ? 'dramatic-reveal' : 'opacity-0'}`}
                         style={{ animationDelay: '800ms', fontFamily: 'var(--font-playfair)' }}
                     >
-                        {data.groom_name} & {data.bride_name}
+                        {name1} & {name2}
                     </p>
 
                 </div>

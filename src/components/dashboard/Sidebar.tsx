@@ -1,6 +1,7 @@
 'use client'
 
-import { LayoutDashboard, MessageSquare, Send, BarChart2, LogOut, User } from 'lucide-react'
+import Link from 'next/link'
+import { LayoutDashboard, MessageSquare, Send, BarChart2, LogOut, User, ShieldAlert } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 
@@ -9,10 +10,11 @@ interface SidebarProps {
     setIsSidebarOpen: (val: boolean) => void;
     activeMenu: string;
     setActiveMenu: (val: string) => void;
-    user?: any; // Tambahan props user
+    user?: any;
+    userRole?: string;
 }
 
-export default function Sidebar({ isSidebarOpen, setIsSidebarOpen, activeMenu, setActiveMenu, user }: SidebarProps) {
+export default function Sidebar({ isSidebarOpen, setIsSidebarOpen, activeMenu, setActiveMenu, user, userRole }: SidebarProps) {
     const router = useRouter()
     const supabase = createClient()
 
@@ -83,6 +85,22 @@ export default function Sidebar({ isSidebarOpen, setIsSidebarOpen, activeMenu, s
                     >
                         <BarChart2 className="w-5 h-5" /> Statistik
                     </button>
+
+                    {/* 👇 TOMBOL KHUSUS ADMIN 👇 */}
+                    {userRole === 'admin' && (
+                        <div className="pt-4 mt-4 border-t border-[#D1E0D7]">
+                            <p className="px-2 text-[10px] font-bold text-brand/40 uppercase tracking-wider mb-2">
+                                Area Khusus
+                            </p>
+                            <Link
+                                href="/admin"
+                                onClick={() => setIsSidebarOpen(false)}
+                                className="w-full flex items-center gap-3 px-4 py-3 text-red-600 bg-red-50 hover:bg-red-100 rounded-2xl font-bold transition-all duration-300 border border-red-100/50"
+                            >
+                                <ShieldAlert className="w-5 h-5" /> Panel Admin
+                            </Link>
+                        </div>
+                    )}
                 </nav>
 
                 {/* USER PROFILE & LOGOUT */}
@@ -97,8 +115,9 @@ export default function Sidebar({ isSidebarOpen, setIsSidebarOpen, activeMenu, s
                                 <p className="text-xs font-bold text-brand truncate" title={user.email}>
                                     {user.email || 'User'}
                                 </p>
+                                {/* 👇 Teks Role dibuat dinamis 👇 */}
                                 <p className="text-[9px] text-brand/60 font-bold uppercase tracking-wider mt-0.5">
-                                    Administrator
+                                    {userRole === 'admin' ? 'Administrator' : 'Client'}
                                 </p>
                             </div>
                         </div>

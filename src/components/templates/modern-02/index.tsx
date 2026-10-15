@@ -314,6 +314,43 @@ export default function Modern02({ data }: { data: InvitationData }) {
     };
     const akadDate = formatEventDate(events?.akad?.date, events?.akad?.day);
     const resepsiDate = formatEventDate(events?.resepsi?.date, events?.resepsi?.day);
+    const isBrideFirst = data.name_order === 'wanita-pria'
+    const name1 = isBrideFirst ? data.bride_name : data.groom_name
+    const name2 = isBrideFirst ? data.groom_name : data.bride_name
+    const initial1 = isBrideFirst ? brideInitial : groomInitial
+    const initial2 = isBrideFirst ? groomInitial : brideInitial
+    const person1 = isBrideFirst ? {
+        id: "bride-sec", ref: brideRef, show: showBride,
+        photo: content?.bridePhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-wanita.jpg`,
+        name: content?.bride_details?.fullName || data.bride_name || 'Adiba Putri Syakila',
+        type: 'Putri', order: content?.bride_details?.order || 'Pertama',
+        father: content?.bride_details?.fatherName || 'Anas Rifai', mother: content?.bride_details?.motherName || 'Kholifah',
+        ig: content?.bride_details?.ig
+    } : {
+        id: "groom-sec", ref: groomRef, show: showGroom,
+        photo: content?.groomPhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-pria.jpg`,
+        name: content?.groom_details?.fullName || data.groom_name || 'Habib Yulianto',
+        type: 'Putra', order: content?.groom_details?.order || 'Kedua',
+        father: content?.groom_details?.fatherName || 'M. Dawam', mother: content?.groom_details?.motherName || 'Dewi Sudarwati',
+        ig: content?.groom_details?.ig
+    };
+
+    // Data Mempelai Bawah (Kanan)
+    const person2 = isBrideFirst ? {
+        id: "groom-sec", ref: groomRef, show: showGroom,
+        photo: content?.groomPhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-pria.jpg`,
+        name: content?.groom_details?.fullName || data.groom_name || 'Habib Yulianto',
+        type: 'Putra', order: content?.groom_details?.order || 'Kedua',
+        father: content?.groom_details?.fatherName || 'M. Dawam', mother: content?.groom_details?.motherName || 'Dewi Sudarwati',
+        ig: content?.groom_details?.ig
+    } : {
+        id: "bride-sec", ref: brideRef, show: showBride,
+        photo: content?.bridePhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-wanita.jpg`,
+        name: content?.bride_details?.fullName || data.bride_name || 'Adiba Putri Syakila',
+        type: 'Putri', order: content?.bride_details?.order || 'Pertama',
+        father: content?.bride_details?.fatherName || 'Anas Rifai', mother: content?.bride_details?.motherName || 'Kholifah',
+        ig: content?.bride_details?.ig
+    };
     return (
         // 1. Pindahkan logika scroll lock ke PEMBUNGKUS UTAMA ini
         <div
@@ -339,10 +376,10 @@ export default function Modern02({ data }: { data: InvitationData }) {
                     <div className="relative z-10 w-full px-6 pb-12 text-left flex flex-col">
                         <p className="text-[10px] uppercase tracking-[0.2em] font-bold mb-2 cover-animate">The Wedding Of</p>
                         <h1 className="text-4xl drop-shadow-lg leading-tight mb-8 cover-animate cover-delay-150" style={{ fontFamily: 'var(--font-playfair)' }}>
-                            <span className="block uppercase tracking-wider font-bold">{data.groom_name || 'HABIB'}</span>
+                            <span className="block uppercase tracking-wider font-bold">{name1 || 'Mempelai'}</span>
                             <div className="flex items-center mt-1">
                                 <span className="italic font-normal lowercase text-3xl mr-3" style={{ fontFamily: 'var(--font-playfair)' }}>&</span>
-                                <span className="uppercase tracking-wider font-bold">{data.bride_name || 'ADIBA'}</span>
+                                <span className="uppercase tracking-wider font-bold">{name2 || 'Mempelai'}</span>
                             </div>
                         </h1>
                         <p className="text-[10px] uppercase tracking-[0.2em] font-bold mb-1 cover-animate cover-delay-300">Dear</p>
@@ -454,7 +491,7 @@ export default function Modern02({ data }: { data: InvitationData }) {
                         className={`relative z-10 text-3xl md:text-4xl text-[color:var(--color-primary)] mb-2 uppercase ${(isOpened || isExiting) ? 'dramatic-reveal' : 'opacity-0'}`}
                         style={{ fontFamily: 'var(--font-playfair)', animationDelay: '800ms' }}
                     >
-                        {data.groom_name} & {data.bride_name}
+                        {name1} & {name2}
                     </h2>
 
                     <p
@@ -484,23 +521,14 @@ export default function Modern02({ data }: { data: InvitationData }) {
 
                         {/* Inisial */}
                         <div className="flex items-center justify-center gap-6 mb-6" style={{ fontFamily: 'var(--font-playfair)' }}>
-                            <span
-                                className={`text-6xl ${(isOpened || isExiting) && showCountdown ? 'dramatic-reveal' : 'opacity-0'}`}
-                                style={{ animationDelay: '100ms' }}
-                            >
-                                {groomInitial}
+                            <span className={`text-6xl ${(isOpened || isExiting) && showCountdown ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '100ms' }}>
+                                {initial1}
                             </span>
-                            <span
-                                className={`text-5xl text-[color:var(--color-text)]/50 italic font-light ${(isOpened || isExiting) && showCountdown ? 'dramatic-reveal' : 'opacity-0'}`}
-                                style={{ animationDelay: '300ms' }}
-                            >
+                            <span className={`text-5xl text-[color:var(--color-text)]/50 italic font-light ${(isOpened || isExiting) && showCountdown ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '300ms' }}>
                                 &
                             </span>
-                            <span
-                                className={`text-6xl ${(isOpened || isExiting) && showCountdown ? 'dramatic-reveal' : 'opacity-0'}`}
-                                style={{ animationDelay: '100ms' }}
-                            >
-                                {brideInitial}
+                            <span className={`text-6xl ${(isOpened || isExiting) && showCountdown ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '100ms' }}>
+                                {initial2}
                             </span>
                         </div>
 
@@ -543,77 +571,58 @@ export default function Modern02({ data }: { data: InvitationData }) {
                         </div>
                     </div>
 
-                    {/* --- B. GROOM SECTION --- */}
-                    <div id="groom-sec" ref={groomRef} className="relative w-full mt-2">
+                    {/* --- MEMPELAI PERTAMA (Atas Kiri) --- */}
+                    <div id={person1.id} ref={person1.ref} className="relative w-full mt-2">
                         <div className="absolute bottom-0 left-0 w-full h-[70%] bg-[color:var(--color-secondary)] rounded-tr-[5rem]"></div>
 
-                        {/* Foto Groom */}
-                        <div
-                            className={`relative z-10 w-[70%] max-w-[240px] pt-4 ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '100ms' }}
-                        >
-                            <img src={content?.groomPhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-pria.jpg`} alt="Groom" className="w-full aspect-[4/5] object-cover rounded-r-[4rem] shadow-xl" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-pria.jpg`; }} />
+                        <div className={`relative z-10 w-[70%] max-w-[240px] pt-4 ${person1.show ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '100ms' }}>
+                            <img src={person1.photo} alt="Mempelai 1" className="w-full aspect-[4/5] object-cover rounded-r-[4rem] shadow-xl" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-pria.jpg`; }} />
                         </div>
                     </div>
 
                     <div className="bg-[color:var(--color-secondary)] relative z-10 px-8 pt-6 pb-10 w-full">
-                        {/* Teks Groom */}
-                        <div
-                            className={`${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '400ms' }}
-                        >
+                        <div className={`${person1.show ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '400ms' }}>
                             <h3 className="text-3xl text-[color:var(--color-primary)] mb-1.5" style={{ fontFamily: 'var(--font-playfair)' }}>
-                                {content?.groom_details?.fullName || data.groom_name || 'Habib Yulianto'}
+                                {person1.name}
                             </h3>
                             <p className="text-[11px] text-[color:var(--color-primary)] font-medium leading-relaxed max-w-[85%]">
-                                Putra {content?.groom_details?.order || 'Kedua'} dari <br />
-                                Bapak {content?.groom_details?.fatherName || 'M. Dawam'} & Ibu {content?.groom_details?.motherName || 'Dewi Sudarwati'}
+                                {person1.type} {person1.order} dari <br />
+                                Bapak {person1.father} & Ibu {person1.mother}
                             </p>
-                            {content?.groom_details?.ig && (
-                                <a href={`https://instagram.com/${content.groom_details.ig.replace('@', '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text)] mt-4 hover:scale-110 transition-transform shadow-sm">
+                            {person1.ig && (
+                                <a href={`https://instagram.com/${person1.ig.replace('@', '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text)] mt-4 hover:scale-110 transition-transform shadow-sm">
                                     <InstagramIcon className="w-4 h-4" />
                                 </a>
                             )}
                         </div>
 
                         {/* Ornamen Burung */}
-                        <div
-                            className={`absolute top-1/2 right-[12%] z-20 flex flex-col gap-6 opacity-40 ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '700ms' }}
-                        >
+                        <div className={`absolute top-1/2 right-[12%] z-20 flex flex-col gap-6 opacity-40 ${person1.show ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '700ms' }}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--color-primary)" className="ml-6 transform rotate-12"><path d="M22 10s-3-2-6-1-4 4-4 4-2-3-5-3-5 2-5 2 2-3 5-3 5 3 5 3 3-4 6-4 4 2 4 2z" /></svg>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--color-primary)" className="transform -rotate-12"><path d="M22 10s-3-2-6-1-4 4-4 4-2-3-5-3-5 2-5 2 2-3 5-3 5 3 5 3 3-4 6-4 4 2 4 2z" /></svg>
                         </div>
                     </div>
 
-                    {/* --- C. BRIDE SECTION --- */}
-                    <div id="bride-sec" ref={brideRef} className="relative w-full">
+                    {/* --- MEMPELAI KEDUA (Bawah Kanan) --- */}
+                    <div id={person2.id} ref={person2.ref} className="relative w-full">
                         <div className="absolute top-0 left-0 w-full h-[50%] bg-[color:var(--color-secondary)] rounded-bl-[5rem]"></div>
 
-                        {/* Foto Bride */}
-                        <div
-                            className={`relative z-10 w-[70%] max-w-[240px] ml-auto ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '100ms' }}
-                        >
-                            <img src={content?.bridePhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-wanita.jpg`} alt="Bride" className="w-full aspect-[4/5] object-cover rounded-l-[4rem] shadow-xl" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-wanita.jpg`; }} />
+                        <div className={`relative z-10 w-[70%] max-w-[240px] ml-auto ${person2.show ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '100ms' }}>
+                            <img src={person2.photo} alt="Mempelai 2" className="w-full aspect-[4/5] object-cover rounded-l-[4rem] shadow-xl" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-wanita.jpg`; }} />
                         </div>
                     </div>
 
                     <div className="relative z-10 px-8 pt-6 pb-12 w-full text-right flex flex-col items-end text-[color:var(--color-text)]">
-                        {/* Teks Bride */}
-                        <div
-                            className={`flex flex-col items-end ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}
-                            style={{ animationDelay: '400ms' }}
-                        >
+                        <div className={`flex flex-col items-end ${person2.show ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '400ms' }}>
                             <h3 className="text-3xl text-[color:var(--color-text)] mb-1.5" style={{ fontFamily: 'var(--font-playfair)' }}>
-                                {content?.bride_details?.fullName || data.bride_name || 'Adiba Putri Syakila'}
+                                {person2.name}
                             </h3>
                             <p className="text-[11px] text-[color:var(--color-text)]/80 font-medium leading-relaxed max-w-[85%]">
-                                Putri {content?.bride_details?.order || 'Pertama'} dari <br />
-                                Bapak {content?.bride_details?.fatherName || 'Anas Rifai'} & Ibu {content?.bride_details?.motherName || 'Kholifah'}
+                                {person2.type} {person2.order} dari <br />
+                                Bapak {person2.father} & Ibu {person2.mother}
                             </p>
-                            {content?.bride_details?.ig && (
-                                <a href={`https://instagram.com/${content.bride_details.ig.replace('@', '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[color:var(--color-secondary)] text-[color:var(--color-primary)] mt-4 hover:scale-110 transition-transform shadow-sm">
+                            {person2.ig && (
+                                <a href={`https://instagram.com/${person2.ig.replace('@', '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[color:var(--color-secondary)] text-[color:var(--color-primary)] mt-4 hover:scale-110 transition-transform shadow-sm">
                                     <InstagramIcon className="w-4 h-4" />
                                 </a>
                             )}
@@ -1097,7 +1106,7 @@ export default function Modern02({ data }: { data: InvitationData }) {
                             Kami Yang Berbahagia,
                         </p>
                         <h3 className="text-3xl md:text-4xl font-serif" style={{ fontFamily: 'var(--font-playfair)' }}>
-                            {data?.groom_name || 'Habib'} & {data?.bride_name || 'Adiba'}
+                            {name1 || 'Mempelai'} & {name2 || 'Mempelai'}
                         </h3>
                     </div>
                 </div>

@@ -3,6 +3,7 @@ export interface InvitationData {
     template_id: string;
     bride_name: string;
     groom_name: string;
+    name_order?: string;
     isPreview?: boolean;
     content_data: {
         coverPhoto?: string;
