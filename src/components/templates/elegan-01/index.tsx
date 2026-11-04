@@ -184,7 +184,7 @@ export default function Elegan01({ data }: { data: InvitationData }) {
         `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/elegan-01/galeri-6.jpg`
     ]
 
-    const defaultCover = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/elegan-01/cover.png`
+    const defaultCover = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/elegan-01/cover.jpg`
     const coverImage = content.coverPhoto || defaultCover
 
     const defaultGroom = `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/elegan-01/mempelai-pria.jpg`

@@ -135,7 +135,7 @@ export function useInvitationEditor({ user, initialData }: { user: any, initialD
         const { data } = await supabase
             .from('comments')
             .select('*')
-            .eq('invitation_id', user.id)
+            .eq('invitation_id', initialData?.id)
             .order('created_at', { ascending: false })
 
         if (data) setComments(data)

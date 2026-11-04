@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'; // 👉 TAMBAHIN DeleteObjectCommand
 
 const s3Client = new S3Client({
     region: 'auto',
@@ -23,8 +23,9 @@ export async function POST(req: NextRequest) {
 
         const buffer = Buffer.from(await file.arrayBuffer());
 
-        // HAPUS Date.now(). Gunakan nama asli dari frontend (contoh: cover-1234.webp)
-        const filename = `${folder}/${file.name.replace(/\s+/g, '-')}`;
+        // Kasih fallback (cadangan) nama kalau file.name undefined biar nggak crash
+        const safeName = (file?.name || `upload-${Date.now()}.webp`).replace(/\s+/g, '-');
+        const filename = `${folder}/${safeName}`;
 
         const command = new PutObjectCommand({
             Bucket: process.env.R2_BUCKET_NAME,
@@ -41,5 +42,28 @@ export async function POST(req: NextRequest) {
     } catch (error) {
         console.error('Upload error:', error);
         return NextResponse.json({ error: 'Gagal upload file' }, { status: 500 });
+    }
+}
+
+// 👇 TAMBAHKAN FUNGSI INI UNTUK NGEHAPUS FILE LAMA DARI R2
+export async function DELETE(req: NextRequest) {
+    try {
+        const { url } = await req.json();
+        if (!url) return NextResponse.json({ error: 'URL tidak valid' }, { status: 400 });
+
+        // Potong URL publik biar sisa nama foldernya aja (contoh: thumbnails/file.webp)
+        const baseUrl = process.env.NEXT_PUBLIC_R2_URL || '';
+        const fileKey = url.replace(`${baseUrl}/`, '');
+
+        const command = new DeleteObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: fileKey,
+        });
+
+        await s3Client.send(command);
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        console.error('Delete error:', error);
+        return NextResponse.json({ error: 'Gagal hapus file' }, { status: 500 });
     }
 }

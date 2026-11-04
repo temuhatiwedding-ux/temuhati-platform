@@ -1,17 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useInvitationEditor } from '@/hooks/useInvitationEditor'
 import TemplateRenderer from '@/components/templates/TemplateRenderer'
 import ImageCropper from '@/components/dashboard/ImageCropper'
-import { ChevronUp, Menu, Copy, ExternalLink } from 'lucide-react'
+import { ChevronUp, Menu } from 'lucide-react'
 import CommentsTab from '@/components/dashboard/CommentsTab'
 import ShareTab from '@/components/dashboard/ShareTab'
 import Sidebar from '@/components/dashboard/Sidebar'
 import StatistikTab from '@/components/dashboard/StatistikTab'
 import PublishModal from '@/components/dashboard/PublishModal'
 import EditorTab from '@/components/dashboard/EditorTab'
+import { createClient } from '@/utils/supabase/client'
 
 export default function DashboardClient({ user, initialData, userRole }: { user: any, initialData?: any, userRole?: string }) {
     const editorLogic = useInvitationEditor({ user, initialData })
@@ -21,10 +22,31 @@ export default function DashboardClient({ user, initialData, userRole }: { user:
     const searchParams = useSearchParams()
     const [activeMenu, setActiveMenuState] = useState(searchParams.get('tab') || 'editor')
 
+    // 1. TAMBAH STATE UNTUK TEMPLATE AKTIF
+    const [activeTemplates, setActiveTemplates] = useState<string[]>([])
+    const supabase = createClient() // Inisialisasi Supabase Client
+
+    // 2. FETCH TEMPLATE YANG AKTIF SAAT KOMPONEN DIMUAT
+    useEffect(() => {
+        const fetchActiveTemplates = async () => {
+            const { data, error } = await supabase
+                .from('templates')
+                .select('id')
+                .eq('is_active', true)
+
+            if (data && !error) {
+                setActiveTemplates(data.map(t => t.id))
+            }
+        }
+
+        fetchActiveTemplates()
+    }, [])
+
     const setActiveMenu = (menu: string) => {
         setActiveMenuState(menu)
         window.history.replaceState(null, '', `?tab=${menu}`)
     }
+
     let activePackage: 'none' | 'basic' | 'premium' | 'vip' = 'none'
     if (editorLogic.formData.payment_status === 'PAID' || editorLogic.paymentStatus === 'PAID') {
         if (editorLogic.formData.has_selfie_addon) activePackage = 'vip'
@@ -80,6 +102,7 @@ export default function DashboardClient({ user, initialData, userRole }: { user:
                                         {...editorLogic}
                                         user={user}
                                         setIsPublishModalOpen={setIsPublishModalOpen}
+                                        activeTemplates={activeTemplates} // 3. LEMPAR PROPS KE EDITORTAB
                                     />
                                 </div>
                             </div>
@@ -90,7 +113,7 @@ export default function DashboardClient({ user, initialData, userRole }: { user:
                                     <div className="w-full h-full overflow-x-hidden overflow-y-auto">
                                         <TemplateRenderer
                                             data={{
-                                                invitation_id: user.id,
+                                                invitation_id: initialData?.id,
                                                 template_id: editorLogic.formData.template_id,
                                                 bride_name: editorLogic.formData.brideName,
                                                 groom_name: editorLogic.formData.groomName,

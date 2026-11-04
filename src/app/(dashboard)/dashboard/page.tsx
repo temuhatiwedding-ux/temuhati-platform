@@ -138,7 +138,7 @@ function StepIndicator({ step }: { step: 1 | 2 }) {
 
 
 // ============================================================
-// FORM NO HP
+// FORM PROFIL (NO HP & EMAIL)
 // ============================================================
 
 function PhoneForm({
@@ -165,13 +165,12 @@ function PhoneForm({
 
                     {/* Heading */}
                     <div className="mb-8 text-center">
-
-
                         <h1 className="text-[28px] font-semibold tracking-tight text-[#3A4B40]">
                             Lengkapi Profil
                         </h1>
-
-
+                        <p className="mx-auto mt-3 max-w-[350px] text-sm leading-6 text-[#718078]">
+                            Masukkan kontak aktif yang bisa kami hubungi.
+                        </p>
                     </div>
 
                     <form
@@ -179,6 +178,7 @@ function PhoneForm({
                             'use server'
 
                             const phone = formData.get('phone') as string
+                            const email = formData.get('email') as string // 👉 Tangkap email
 
                             const supabase = await createClient()
 
@@ -188,20 +188,32 @@ function PhoneForm({
                                     id: userId,
                                     full_name: userName,
                                     phone_number: phone,
+                                    email: email, // 👉 Simpan email bareng no HP
                                 })
 
                             redirect('/dashboard')
                         }}
                     >
+                        {/* Input Email */}
+                        <div className="mb-5">
+                            <label htmlFor="email" className="mb-2 block text-sm font-medium text-[#3A4B40]">
+                                Alamat Email
+                            </label>
+                            <input
+                                id="email"
+                                type="email"
+                                name="email"
+                                required
+                                placeholder="Contoh: pasangan@email.com"
+                                className="w-full rounded-2xl border border-[#D1E0D7] bg-white px-4 py-3.5 text-sm text-[#3A4B40] placeholder:text-[#A5B2AA] outline-none transition-all focus:border-[#8BA896] focus:ring-4 focus:ring-[#8BA896]/10"
+                            />
+                        </div>
 
+                        {/* Input No HP */}
                         <div className="mb-6">
-                            <label
-                                htmlFor="phone"
-                                className="mb-2 block text-sm font-medium text-[#3A4B40]"
-                            >
+                            <label htmlFor="phone" className="mb-2 block text-sm font-medium text-[#3A4B40]">
                                 Nomor WhatsApp
                             </label>
-
                             <input
                                 id="phone"
                                 type="tel"
@@ -210,10 +222,8 @@ function PhoneForm({
                                 placeholder="Contoh: 081234567890"
                                 className="w-full rounded-2xl border border-[#D1E0D7] bg-white px-4 py-3.5 text-sm text-[#3A4B40] placeholder:text-[#A5B2AA] outline-none transition-all focus:border-[#8BA896] focus:ring-4 focus:ring-[#8BA896]/10"
                             />
-
                             <p className="mt-2.5 px-1 text-xs leading-5 text-[#8A958F]">
-                                Nomor ini digunakan untuk kebutuhan komunikasi
-                                terkait undanganmu.
+                                Nomor ini digunakan untuk kebutuhan komunikasi terkait undanganmu.
                             </p>
                         </div>
 
@@ -222,13 +232,9 @@ function PhoneForm({
                             className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-[#3A4B40] px-5 py-3.5 text-sm font-semibold text-[#FBFBF9] shadow-[0_8px_20px_rgba(58,75,64,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#304037] hover:shadow-[0_12px_25px_rgba(58,75,64,0.20)]"
                         >
                             Simpan & Lanjutkan
-
-
                         </button>
                     </form>
                 </div>
-
-
             </div>
         </div>
     )

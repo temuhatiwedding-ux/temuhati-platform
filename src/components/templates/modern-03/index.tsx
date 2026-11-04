@@ -35,6 +35,9 @@ export default function Modern03({ data }: { data: InvitationData }) {
     const galleryVideoRef = useRef<HTMLDivElement>(null);
     const galleryPhotosRef = useRef<HTMLDivElement>(null);
 
+
+
+
     const [showGalleryHeader, setShowGalleryHeader] = useState(false);
     const [showGalleryVideo, setShowGalleryVideo] = useState(false);
     const [showGalleryPhotos, setShowGalleryPhotos] = useState(false);
@@ -234,7 +237,41 @@ export default function Modern03({ data }: { data: InvitationData }) {
 
     const akadDate = formatEventDate(events?.akad?.date, events?.akad?.day);
     const resepsiDate = formatEventDate(events?.resepsi?.date, events?.resepsi?.day);
+    const isBrideFirst = data.name_order === 'wanita-pria';
+    const name1 = isBrideFirst ? data.bride_name : data.groom_name;
+    const name2 = isBrideFirst ? data.groom_name : data.bride_name;
 
+    const person1 = isBrideFirst ? {
+        id: "bride-sec", ref: brideRef, show: showBride,
+        photo: content?.bridePhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-wanita.jpg`,
+        name: content?.bride_details?.fullName || data.bride_name || 'Adiba Putri Syakila',
+        type: 'Putri', order: content?.bride_details?.order || 'Pertama',
+        father: content?.bride_details?.fatherName || 'Anas Rifai', mother: content?.bride_details?.motherName || 'Kholifah',
+        ig: content?.bride_details?.ig
+    } : {
+        id: "groom-sec", ref: groomRef, show: showGroom,
+        photo: content?.groomPhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-pria.jpg`,
+        name: content?.groom_details?.fullName || data.groom_name || 'Habib Yulianto',
+        type: 'Putra', order: content?.groom_details?.order || 'Kedua',
+        father: content?.groom_details?.fatherName || 'M. Dawam', mother: content?.groom_details?.motherName || 'Dewi Sudarwati',
+        ig: content?.groom_details?.ig
+    };
+
+    const person2 = isBrideFirst ? {
+        id: "groom-sec", ref: groomRef, show: showGroom,
+        photo: content?.groomPhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-pria.jpg`,
+        name: content?.groom_details?.fullName || data.groom_name || 'Habib Yulianto',
+        type: 'Putra', order: content?.groom_details?.order || 'Kedua',
+        father: content?.groom_details?.fatherName || 'M. Dawam', mother: content?.groom_details?.motherName || 'Dewi Sudarwati',
+        ig: content?.groom_details?.ig
+    } : {
+        id: "bride-sec", ref: brideRef, show: showBride,
+        photo: content?.bridePhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-wanita.jpg`,
+        name: content?.bride_details?.fullName || data.bride_name || 'Adiba Putri Syakila',
+        type: 'Putri', order: content?.bride_details?.order || 'Pertama',
+        father: content?.bride_details?.fatherName || 'Anas Rifai', mother: content?.bride_details?.motherName || 'Kholifah',
+        ig: content?.bride_details?.ig
+    };
     return (
         <div
             className={`w-full max-w-[430px] mx-auto relative bg-[color:var(--color-secondary)] shadow-2xl text-[color:var(--color-textDark)] font-sans selection:bg-slate-500 selection:text-[var(--color-text)] ${!isOpened ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'}`}
@@ -258,9 +295,9 @@ export default function Modern03({ data }: { data: InvitationData }) {
                         <div className="relative z-10 w-full text-center flex flex-col items-center">
                             <p className="text-[10px] uppercase tracking-[0.3em] font-medium text-white/90 mb-4 cover-animate">The Wedding Of</p>
                             <h1 className="text-4xl leading-tight mb-8 cover-animate cover-delay-150 text-[color:var(--color-text)]" style={{ fontFamily: 'var(--font-playfair)' }}>
-                                <span className="block italic">{data.groom_name || 'Habib'}</span>
+                                <span className="block italic">{name1 || 'Mempelai'}</span>
                                 <span className="block text-2xl my-2 text-[color:var(--color-accent)]">&</span>
-                                <span className="block italic">{data.bride_name || 'Adiba'}</span>
+                                <span className="block italic">{name2 || 'Mempelai'}</span>
                             </h1>
                             <div className="w-[1px] h-12 bg-white/50 mb-6 cover-animate cover-delay-300"></div>
                             <p className="text-[10px] uppercase tracking-[0.2em] text-white/80 mb-1 cover-animate cover-delay-300">Dear</p>
@@ -319,7 +356,7 @@ export default function Modern03({ data }: { data: InvitationData }) {
                         </p>
                         {/* 👇 Teks berubah jadi terang (text) */}
                         <h2 className={`text-4xl text-[color:var(--color-text)] mb-4 italic ${(isOpened || isExiting) ? 'dramatic-reveal' : 'opacity-0'}`} style={{ fontFamily: 'var(--font-playfair)', animationDelay: '800ms' }}>
-                            {data.groom_name} & {data.bride_name}
+                            {name1} & {name2}
                         </h2>
                         <div className={`w-[1px] h-8 bg-[color:var(--color-accent)] mx-auto mb-4 ${(isOpened || isExiting) ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '1000ms' }}></div>
                         <p className={`text-xs font-medium tracking-[0.2em] uppercase text-[color:var(--color-text)]/80 ${(isOpened || isExiting) ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '1200ms' }}>
@@ -369,56 +406,51 @@ export default function Modern03({ data }: { data: InvitationData }) {
                     </div>
                 </div>
             </div>
-            {/* --- COUPLE SECTION (Symmetrical Arch) --- */}
-            <div className="w-full bg-white relative py-20 px-6 border-y border-[color:var(--color-accent)]/30">
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-12 bg-[color:var(--color-accent)]"></div>
-
-                {/* GROOM */}
-                <div id="groom-sec" ref={groomRef} className="flex flex-col items-center text-center mb-16">
-                    <div className={`relative w-48 aspect-[3/4] mb-6 p-2 border border-[color:var(--color-accent)] rounded-t-full ${showGroom ? 'dramatic-reveal' : 'opacity-0'}`}>
-                        <img src={content?.groomPhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-pria.jpg`} alt="Groom" className="w-full h-full object-cover rounded-t-full grayscale-[20%]" />
-                    </div>
-                    <div className={`${showGroom ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '300ms' }}>
-                        <h3 className="text-3xl text-[color:var(--color-primary)] mb-2 italic" style={{ fontFamily: 'var(--font-playfair)' }}>
-                            {content?.groom_details?.fullName || data.groom_name || 'Habib Yulianto'}
-                        </h3>
-                        <p className="text-[11px] text-[color:var(--color-textDark)]/70 uppercase tracking-widest leading-relaxed">
-                            Putra {content?.groom_details?.order || 'Kedua'} Dari <br />
-                            <span className="font-bold">Bpk. {content?.groom_details?.fatherName || 'M. Dawam'} & Ibu {content?.groom_details?.motherName || 'Dewi Sudarwati'}</span>
-                        </p>
-                        {content?.groom_details?.ig && (
-                            <a href={`https://instagram.com/${content.groom_details.ig.replace('@', '')}`} target="_blank" rel="noreferrer" className="inline-flex mt-4 text-[color:var(--color-accent)] hover:text-[color:var(--color-primary)] transition-colors">
-                                <InstagramIcon className="w-5 h-5" />
-                            </a>
-                        )}
-                    </div>
+            {/* MEMPELAI PERTAMA (ATAS) */}
+            <div id={person1.id} ref={person1.ref} className="flex flex-col items-center text-center mb-16">
+                <div className={`relative w-48 aspect-[3/4] mb-6 p-2 border border-[color:var(--color-accent)] rounded-t-full ${person1.show ? 'dramatic-reveal' : 'opacity-0'}`}>
+                    <img src={person1.photo} alt="Mempelai 1" className="w-full h-full object-cover rounded-t-full grayscale-[20%]" />
                 </div>
-
-                <div className="flex items-center justify-center my-10 opacity-50">
-                    <div className="w-[1px] h-16 bg-[color:var(--color-accent)]"></div>
-                    <span className="mx-6 text-4xl text-[color:var(--color-primary)] italic font-serif" style={{ fontFamily: 'var(--font-playfair)' }}>&</span>
-                    <div className="w-[1px] h-16 bg-[color:var(--color-accent)]"></div>
+                <div className={`${person1.show ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '300ms' }}>
+                    <h3 className="text-3xl text-[color:var(--color-primary)] mb-2 italic" style={{ fontFamily: 'var(--font-playfair)' }}>
+                        {person1.name}
+                    </h3>
+                    <p className="text-[11px] text-[color:var(--color-textDark)]/70 uppercase tracking-widest leading-relaxed">
+                        {person1.type} {person1.order} Dari <br />
+                        <span className="font-bold">Bpk. {person1.father} & Ibu {person1.mother}</span>
+                    </p>
+                    {person1.ig && (
+                        <a href={`https://instagram.com/${person1.ig.replace('@', '')}`} target="_blank" rel="noreferrer" className="inline-flex mt-4 text-[color:var(--color-accent)] hover:text-[color:var(--color-primary)] transition-colors">
+                            <InstagramIcon className="w-5 h-5" />
+                        </a>
+                    )}
                 </div>
+            </div>
 
-                {/* BRIDE */}
-                <div id="bride-sec" ref={brideRef} className="flex flex-col items-center text-center">
-                    <div className={`relative w-48 aspect-[3/4] mb-6 p-2 border border-[color:var(--color-accent)] rounded-b-full ${showBride ? 'dramatic-reveal' : 'opacity-0'}`}>
-                        <img src={content?.bridePhoto || `${process.env.NEXT_PUBLIC_R2_URL}/dummy-photos/modern-02/mempelai-wanita.jpg`} alt="Bride" className="w-full h-full object-cover rounded-b-full grayscale-[20%]" />
-                    </div>
-                    <div className={`${showBride ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '300ms' }}>
-                        <h3 className="text-3xl text-[color:var(--color-primary)] mb-2 italic" style={{ fontFamily: 'var(--font-playfair)' }}>
-                            {content?.bride_details?.fullName || data.bride_name || 'Adiba Putri Syakila'}
-                        </h3>
-                        <p className="text-[11px] text-[color:var(--color-textDark)]/70 uppercase tracking-widest leading-relaxed">
-                            Putri {content?.bride_details?.order || 'Pertama'} Dari <br />
-                            <span className="font-bold">Bpk. {content?.bride_details?.fatherName || 'Anas Rifai'} & Ibu {content?.bride_details?.motherName || 'Kholifah'}</span>
-                        </p>
-                        {content?.bride_details?.ig && (
-                            <a href={`https://instagram.com/${content.bride_details.ig.replace('@', '')}`} target="_blank" rel="noreferrer" className="inline-flex mt-4 text-[color:var(--color-accent)] hover:text-[color:var(--color-primary)] transition-colors">
-                                <InstagramIcon className="w-5 h-5" />
-                            </a>
-                        )}
-                    </div>
+            <div className="flex items-center justify-center my-10 opacity-50">
+                <div className="w-[1px] h-16 bg-[color:var(--color-accent)]"></div>
+                <span className="mx-6 text-4xl text-[color:var(--color-primary)] italic font-serif" style={{ fontFamily: 'var(--font-playfair)' }}>&</span>
+                <div className="w-[1px] h-16 bg-[color:var(--color-accent)]"></div>
+            </div>
+
+            {/* MEMPELAI KEDUA (BAWAH) */}
+            <div id={person2.id} ref={person2.ref} className="flex flex-col items-center text-center">
+                <div className={`relative w-48 aspect-[3/4] mb-6 p-2 border border-[color:var(--color-accent)] rounded-b-full ${person2.show ? 'dramatic-reveal' : 'opacity-0'}`}>
+                    <img src={person2.photo} alt="Mempelai 2" className="w-full h-full object-cover rounded-b-full grayscale-[20%]" />
+                </div>
+                <div className={`${person2.show ? 'dramatic-reveal' : 'opacity-0'}`} style={{ animationDelay: '300ms' }}>
+                    <h3 className="text-3xl text-[color:var(--color-primary)] mb-2 italic" style={{ fontFamily: 'var(--font-playfair)' }}>
+                        {person2.name}
+                    </h3>
+                    <p className="text-[11px] text-[color:var(--color-textDark)]/70 uppercase tracking-widest leading-relaxed">
+                        {person2.type} {person2.order} Dari <br />
+                        <span className="font-bold">Bpk. {person2.father} & Ibu {person2.mother}</span>
+                    </p>
+                    {person2.ig && (
+                        <a href={`https://instagram.com/${person2.ig.replace('@', '')}`} target="_blank" rel="noreferrer" className="inline-flex mt-4 text-[color:var(--color-accent)] hover:text-[color:var(--color-primary)] transition-colors">
+                            <InstagramIcon className="w-5 h-5" />
+                        </a>
+                    )}
                 </div>
             </div>
 
@@ -684,7 +716,7 @@ export default function Modern03({ data }: { data: InvitationData }) {
 
                     {/* 👇 Nama mempelai terang */}
                     <h3 className="text-2xl text-[color:var(--color-text)] italic font-serif" style={{ fontFamily: 'var(--font-playfair)' }}>
-                        {data?.groom_name || 'Habib'} & {data?.bride_name || 'Adiba'}
+                        {name1 || 'Mempelai'} & {name2 || 'Mempelai'}
                     </h3>
                 </div>
 

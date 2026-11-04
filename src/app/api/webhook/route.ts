@@ -21,9 +21,8 @@ export async function POST(request: Request) {
 
             // 1. Update status transaksi jadi settlement (lunas)
             await supabase.from('transactions')
-                .update({ status: 'settlement' })
+                .update({ status: 'success', payment_channel: 'MIDTRANS' }) // ✅ Kasih tau juga channelnya
                 .eq('order_id', order_id)
-
             // 2. Update undangan & aktifkan Add-on
             await supabase.from('invitations').update({
                 status: 'PUBLISHED',

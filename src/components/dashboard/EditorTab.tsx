@@ -11,6 +11,7 @@ interface EditorTabProps {
     isCustomColor: boolean;
     setIsCustomColor: any;
     setIsPublishModalOpen: any;
+    activeTemplates: string[];
     handleImageSelect: (e: any, field: string, index?: number) => void;
     handleGallerySelect: (e: any, index: number) => void;
     removeGalleryPhoto: (index: number) => void;
@@ -24,7 +25,7 @@ interface EditorTabProps {
 
 export default function EditorTab({
     formData, setFormData, user, invitationSlug, invitationStatus, paymentStatus,
-    isCustomColor, setIsCustomColor, setIsPublishModalOpen,
+    isCustomColor, setIsCustomColor, setIsPublishModalOpen, activeTemplates,
     handleImageSelect, handleGallerySelect, removeGalleryPhoto, handleUploadMusic,
     updateNested, updateEvent, addStory, updateStory, copyLink
 }: EditorTabProps) {
@@ -97,9 +98,11 @@ export default function EditorTab({
                         value={formData.template_id}
                         onChange={(e) => setFormData((prev: any) => ({ ...prev, template_id: e.target.value }))}
                     >
-                        {Object.entries(TEMPLATE_CONFIG).map(([id, config]) => (
-                            <option key={id} value={id}>{config.name}</option>
-                        ))}
+                        {Object.entries(TEMPLATE_CONFIG)
+                            .filter(([id]) => activeTemplates.includes(id) || formData.template_id === id) // 👉 FILTER DI SINI (tetap tampilkan kalau user udah terlanjur milih tema itu sebelumnya)
+                            .map(([id, config]) => (
+                                <option key={id} value={id}>{config.name}</option>
+                            ))}
                     </select>
 
                     {/* Pesan info tambahan */}

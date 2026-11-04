@@ -1,77 +1,70 @@
 import { createClient } from '@/utils/supabase/server'
-import { Users, CheckCircle, Wallet } from 'lucide-react'
+import { createClient as createAdminClient } from '@supabase/supabase-js' // 👉 Import tambahan
 import ClientTable from '@/components/admin/ClientTable'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminDashboardPage() {
+    // Client standar (kalau lu mau cek auth/session nanti)
     const supabase = await createClient()
 
-    // Tarik data undangan klien
-    const { data: invitations } = await supabase
+    // 👇 1. Bikin Client Dewa (Admin) untuk menembus RLS
+    const supabaseAdmin = createAdminClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!
+    )
+
+    // 👇 2. Tarik data undangan & profil pakai supabaseAdmin
+    const { data: invitations } = await supabaseAdmin
         .from('invitations')
-        .select('*')
+        .select(`
+            *,
+            profiles ( email, phone_number ) 
+        `)
         .order('created_at', { ascending: false })
 
-    // Tarik data transaksi
-    const { data: transactions } = await supabase
-        .from('transactions')
-        .select('amount, status')
-        .eq('status', 'SUCCESS')
-
-    const { data: templates } = await supabase
+    // Tarik data template (Bisa pakai yang admin juga)
+    const { data: templates } = await supabaseAdmin
         .from('templates')
         .select('id, name')
 
-    const totalPendapatan = transactions?.reduce((sum, trx) => sum + (trx.amount || 0), 0) || 0
-    const totalPublished = invitations?.filter((inv: any) => inv.status === 'PUBLISHED').length || 0
+    // Hitung statistik dasar
+    const totalClients = invitations?.length || 0
+    const activeInvites = invitations?.filter(inv => inv.status === 'PUBLISHED').length || 0
 
     return (
-        <div className="p-8 max-w-7xl mx-auto">
-            {/* --- HEADER --- */}
-            <div className="mb-8">
-                <h1 className="text-2xl font-bold text-stone-900">Manajemen Klien & Undangan</h1>
-                <p className="text-stone-500 mt-1">Pantau performa dan kelola data seluruh klien TemuHati.</p>
-            </div>
+        <div className="p-4 md:p-8 max-w-[1600px] mx-auto min-h-screen">
 
-            {/* --- WIDGET STATISTIK --- */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex items-start gap-4">
-                    <div className="bg-blue-50 text-blue-600 p-3 rounded-xl">
-                        <Users className="w-6 h-6" />
-                    </div>
-                    <div>
-                        <p className="text-sm font-medium text-stone-500 mb-1">Total Klien</p>
-                        <h3 className="text-2xl font-bold text-stone-900">{invitations?.length || 0}</h3>
-                    </div>
+            {/* HEADER COMPACT & SLEEK */}
+            <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-xl font-bold text-stone-800 tracking-tight">Klien & Undangan</h1>
+                    <p className="text-xs text-stone-500 mt-1">Kelola data klien, status tautan, dan akses undangan.</p>
                 </div>
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex items-start gap-4">
-                    <div className="bg-green-50 text-green-600 p-3 rounded-xl">
-                        <CheckCircle className="w-6 h-6" />
+
+                {/* STATISTIK MINI */}
+                <div className="flex items-center gap-2">
+                    <div className="bg-white border border-stone-200 px-3 py-1.5 rounded-md flex items-center gap-2 shadow-sm">
+                        <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                        <span className="text-[11px] text-stone-500 font-medium uppercase tracking-wider">
+                            Total Klien: <strong className="text-stone-800 text-xs ml-1">{totalClients}</strong>
+                        </span>
                     </div>
-                    <div>
-                        <p className="text-sm font-medium text-stone-500 mb-1">Undangan Aktif</p>
-                        <h3 className="text-2xl font-bold text-stone-900">{totalPublished}</h3>
-                    </div>
-                </div>
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex items-start gap-4">
-                    <div className="bg-amber-50 text-amber-600 p-3 rounded-xl">
-                        <Wallet className="w-6 h-6" />
-                    </div>
-                    <div>
-                        <p className="text-sm font-medium text-stone-500 mb-1">Total Pendapatan</p>
-                        <h3 className="text-2xl font-bold text-stone-900">
-                            {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(totalPendapatan)}
-                        </h3>
+                    <div className="bg-white border border-stone-200 px-3 py-1.5 rounded-md flex items-center gap-2 shadow-sm">
+                        <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                        <span className="text-[11px] text-stone-500 font-medium uppercase tracking-wider">
+                            Aktif: <strong className="text-stone-800 text-xs ml-1">{activeInvites}</strong>
+                        </span>
                     </div>
                 </div>
             </div>
 
-            {/* --- TABEL KOMPONEN --- */}
+            {/* TABEL CLIENT */}
             <ClientTable
                 invitations={invitations || []}
                 templates={templates || []}
             />
+
         </div>
     )
 }

@@ -17,7 +17,7 @@ const getCroppedImg = async (imageSrc: string, pixelCrop: any): Promise<Blob | n
 
     ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, pixelCrop.width, pixelCrop.height)
 
-    return new Promise((resolve) => canvas.toBlob((file) => resolve(file), 'image/jpeg'))
+    return new Promise((resolve) => canvas.toBlob((file) => resolve(file), 'image/webp', 0.7))
 }
 
 export default function ImageCropper({ imageSrc, aspect, onCancel, onSave }: { imageSrc: string, aspect: number, onCancel: () => void, onSave: (blob: Blob) => void }) {

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import TemplateRenderer from '@/components/templates/TemplateRenderer'
 import { Metadata } from 'next'
-import { Lock } from 'lucide-react'
+import { Lock, Ban } from 'lucide-react'
 
 // Inisialisasi Supabase satu kali di luar fungsi
 const supabase = createClient(
@@ -55,6 +55,7 @@ export default async function InvitationPage({ params }: Props) {
     const currentPayment = invitation.payment_status?.toUpperCase()
 
     const isDraft = currentStatus === 'DRAFT' || currentPayment === 'UNPAID'
+    const isSuspended = currentStatus === 'SUSPENDED'
 
     // ==========================================
     // OPSI "KASIH KERAS": BLOKIR TOTAL AKSES
@@ -80,16 +81,36 @@ export default async function InvitationPage({ params }: Props) {
             </div>
         )
     }
+    if (isSuspended) {
+        return (
+            <div className="min-h-[100dvh] bg-stone-100 flex items-center justify-center p-4">
+                <div className="bg-white rounded-[2rem] p-8 max-w-sm w-full text-center shadow-xl border border-stone-200">
+                    <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <Ban className="w-8 h-8 text-red-600" />
+                    </div>
+                    <h2 className="text-xl font-bold text-stone-800 mb-2">Link Dinonaktifkan</h2>
+                    <p className="text-sm text-stone-500 mb-8 leading-relaxed">
+                        Maaf, tautan undangan ini telah ditangguhkan oleh administrator karena melanggar ketentuan layanan atau adanya masalah pembayaran.
+                    </p>
+                </div>
+            </div>
+        )
+    }
 
     // ==========================================
     // RENDER NORMAL KALAU UDAH LUNAS (PUBLISHED & PAID)
     // ==========================================
     const invitationData = {
-        invitation_id: invitation.user_id,
+        // 👇 Ini obat dari Error 500 kemaren, ganti user_id jadi id
+        invitation_id: invitation.id,
+
         template_id: invitation.template_id || 'rustic-01',
         bride_name: invitation.bride_name,
         groom_name: invitation.groom_name,
-        name_order: invitation.name_order || 'pria-wanita', // 👉 Tambahkan baris ini
+
+        // 👇 Tambahkan urutan nama biar sesuai dengan database
+        name_order: invitation.name_order || 'pria-wanita',
+
         content_data: invitation.content_data || {}
     }
 

@@ -30,7 +30,8 @@ export default function SetupInvitationForm({
     userId: string
     actionSubmit: (formData: FormData) => void
 }) {
-    // State untuk menangkap input nama secara real-time
+    // State untuk menangkap input secara real-time
+    const [email, setEmail] = useState('')
     const [groom, setGroom] = useState('')
     const [bride, setBride] = useState('')
 
@@ -52,14 +53,16 @@ export default function SetupInvitationForm({
                             Langkah 02
                         </p>
                         <h1 className="text-[28px] font-semibold tracking-tight text-[#3A4B40]">
-                            Atur Nama Mempelai
+                            Detail Undangan
                         </h1>
                         <p className="mx-auto mt-3 max-w-[350px] text-sm leading-6 text-[#718078]">
-                            Masukkan nama pasangan untuk memulai undangan pernikahanmu.
+                            Masukkan alamat email dan nama pasangan untuk memulai undangan pernikahanmu.
                         </p>
                     </div>
 
                     <form action={actionSubmit}>
+
+
                         {/* Nama Pria */}
                         <div className="mb-5">
                             <label htmlFor="groom" className="mb-2 block text-sm font-medium text-[#3A4B40]">
