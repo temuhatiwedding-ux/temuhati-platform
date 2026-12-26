@@ -134,6 +134,25 @@ export const TEMPLATE_CONFIG: Record<string, {
             { name: 'Charcoal', colors: { primary: '#222222', secondary: '#F8F8F8', accent: '#DDDDDD', text: '#ffffff', textDark: '#111111' } }
         ]
     },
+    'elegan-03': {
+        name: 'Floating Layers',
+        hasCover: true,
+        hasBg: false,
+        hasClosingPhoto: true,
+        hasHeroSlideshow: false,
+        hasLoveStoryPhoto: false,
+        hasSeparateEventPhotos: false,
+
+        defaultColors: { primary: '#8A9A92', secondary: '#F4F5F4', accent: '#D0D8D3', text: '#ffffff', textDark: '#2C3531' },
+        colorPresets: [
+            { name: 'Muted Sage (Default)', colors: { primary: '#8A9A92', secondary: '#F4F5F4', accent: '#D0D8D3', text: '#ffffff', textDark: '#2C3531' } },
+            { name: 'Soft Blush', colors: { primary: '#D4B8B1', secondary: '#FAF6F5', accent: '#E3CCC7', text: '#ffffff', textDark: '#4A3B38' } },
+            { name: 'Dusty Blue', colors: { primary: '#889CABC', secondary: '#F2F5F8', accent: '#B4C5D1', text: '#ffffff', textDark: '#2C3946' } },
+            { name: 'Warm Sand', colors: { primary: '#C2B29A', secondary: '#FCFBF9', accent: '#DCD1C2', text: '#ffffff', textDark: '#4A4132' } },
+            { name: 'Lavender Mist', colors: { primary: '#A69EAD', secondary: '#F7F5F9', accent: '#C8C1CE', text: '#ffffff', textDark: '#3D3545' } },
+            { name: 'Ash Grey', colors: { primary: '#929292', secondary: '#F8F8F8', accent: '#C4C4C4', text: '#ffffff', textDark: '#333333' } }
+        ]
+    },
 };
 
 export const PRESET_MUSIC = [
